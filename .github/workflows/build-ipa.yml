@@ -21,16 +21,17 @@ jobs:
             -target NoScroll \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath "$GITHUB_WORKSPACE/build/DerivedData" \
             build \
+            CONFIGURATION_BUILD_DIR="$GITHUB_WORKSPACE/build/Products" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
 
       - name: Package unsigned IPA
         run: |
-          APP="$GITHUB_WORKSPACE/build/DerivedData/Build/Products/Release-iphoneos/NoScroll.app"
-          test -d "$APP" || { echo "No .app found at $APP"; find build -name '*.app' -maxdepth 4; exit 1; }
+          APP="$GITHUB_WORKSPACE/build/Products/NoScroll.app"
+          if [ ! -d "$APP" ]; then APP=$(find "$HOME/Library/Developer/Xcode/DerivedData" -name 'NoScroll.app' -type d -print -quit); fi
+          test -d "$APP" || { echo "No .app found"; exit 1; }
           echo "App: $APP"
           rm -rf Payload
           mkdir -p Payload
