@@ -15,14 +15,21 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
+      # Release builds fail without the author's publik app token (pat_), which is
+      # only stored as a secret in the upstream repo and is not published anywhere.
+      # A Debug build only warns about the missing token, and with the sign-in gate
+      # switched to optional the app opens without signing in, so the core
+      # Reels/Shorts blocking works. APP_STORE_BUILD=NO shows all eight services.
       - name: Build unsigned app
         run: |
           xcodebuild -project ios/NoScroll.xcodeproj \
             -target NoScroll \
-            -configuration Release \
+            -configuration Debug \
             -sdk iphoneos \
             build \
             CONFIGURATION_BUILD_DIR="$GITHUB_WORKSPACE/build/Products" \
+            PUBLIK_GATE_MODE=optional \
+            APP_STORE_BUILD=NO \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
