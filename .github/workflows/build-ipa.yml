@@ -15,22 +15,22 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Build unsigned archive
+      - name: Build unsigned app
         run: |
           xcodebuild -project ios/NoScroll.xcodeproj \
             -target NoScroll \
             -configuration Release \
             -sdk iphoneos \
-            -archivePath "$GITHUB_WORKSPACE/build/NoScroll.xcarchive" \
-            archive \
+            -derivedDataPath "$GITHUB_WORKSPACE/build/DerivedData" \
+            build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
 
       - name: Package unsigned IPA
         run: |
-          APP=$(find build/NoScroll.xcarchive/Products/Applications -maxdepth 1 -name '*.app' | head -n 1)
-          test -n "$APP" || { echo "No .app found in archive"; exit 1; }
+          APP="$GITHUB_WORKSPACE/build/DerivedData/Build/Products/Release-iphoneos/NoScroll.app"
+          test -d "$APP" || { echo "No .app found at $APP"; find build -name '*.app' -maxdepth 4; exit 1; }
           echo "App: $APP"
           rm -rf Payload
           mkdir -p Payload
